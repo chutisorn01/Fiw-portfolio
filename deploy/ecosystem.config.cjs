@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'portfolio-api',
+      name: 'fiw-portfolio-api',
       cwd: './backend',
       script: 'dist/src/main.js',
       instances: 1,

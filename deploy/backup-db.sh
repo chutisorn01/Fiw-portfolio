@@ -5,7 +5,7 @@ set -euo pipefail
 # Example crontab (runs daily at 02:00 AM):
 #   0 2 * * * /var/www/portfolio/deploy/backup-db.sh >> /var/log/portfolio-backup.log 2>&1
 
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/portfolio}"
+BACKUP_DIR="${BACKUP_DIR:-/home/ubuntu/backups/fiw-portfolio}"
 DB_NAME="${DB_NAME:-portfolio_db}"
 DB_USER="${DB_USER:-postgres}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"

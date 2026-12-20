@@ -21,7 +21,7 @@ echo "==> [5/6] Building backend & frontends..."
 npm run build
 
 echo "==> [6/6] Reloading PM2 process..."
-if pm2 describe portfolio-api >/dev/null 2>&1; then
+if pm2 describe fiw-portfolio-api >/dev/null 2>&1; then
   pm2 reload deploy/ecosystem.config.cjs --update-env
 else
   pm2 start deploy/ecosystem.config.cjs
