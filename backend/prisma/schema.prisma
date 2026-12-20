@@ -1,0 +1,264 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProjectVisibility {
+  DRAFT
+  PUBLISHED
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  email            String    @unique
+  passwordHash     String
+  refreshTokenHash String?
+  role             UserRole  @default(ADMIN)
+  isActive         Boolean   @default(true)
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Media {
+  id           String   @id @default(uuid()) @db.Uuid
+  fileName     String
+  originalName String
+  mimeType     String
+  fileSize     Int
+  storageKey   String   @unique
+  altTextTh    String?
+  altTextEn    String?
+  createdAt    DateTime @default(now())
+
+  profiles        Profile[]
+  coverProjects   Project[]        @relation("ProjectCover")
+  galleryProjects ProjectGallery[]
+
+  @@map("media")
+}
+
+model Profile {
+  id             String   @id @default(uuid()) @db.Uuid
+  fullNameTh     String
+  fullNameEn     String
+  titleTh        String
+  titleEn        String
+  bioTh          String
+  bioEn          String
+  profileImageId String?  @db.Uuid
+  email          String
+  phone          String?
+  location       String?
+  githubUrl      String?
+  linkedinUrl    String?
+  facebookUrl    String?
+  resumeUrl      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profileImage Media? @relation(fields: [profileImageId], references: [id], onDelete: SetNull)
+
+  @@map("profiles")
+}
+
+model Category {
+  id            String   @id @default(uuid()) @db.Uuid
+  nameTh        String
+  nameEn        String
+  slug          String   @unique
+  descriptionTh String?
+  descriptionEn String?
+  icon          String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  projects Project[]
+
+  @@map("categories")
+}
+
+model Technology {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  slug       String   @unique
+  icon       String?
+  websiteUrl String?
+  category   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  projects ProjectTechnology[]
+
+  @@map("technologies")
+}
+
+model Project {
+  id                 String            @id @default(uuid()) @db.Uuid
+  nameTh             String
+  nameEn             String
+  slug               String            @unique
+  shortDescriptionTh String
+  shortDescriptionEn String
+  overviewTh         String?
+  overviewEn         String?
+  problemTh          String?
+  problemEn          String?
+  solutionTh         String?
+  solutionEn         String?
+  objectivesTh       String?
+  objectivesEn       String?
+  responsibilitiesTh String?
+  responsibilitiesEn String?
+  coverImageId       String?           @db.Uuid
+  categoryId         String            @db.Uuid
+  liveUrl            String?
+  githubUrl          String?
+  status             ProjectStatus     @default(COMPLETED)
+  visibility         ProjectVisibility @default(DRAFT)
+  isFeatured         Boolean           @default(false)
+  sortOrder          Int               @default(0)
+  publishedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  coverImage   Media?              @relation("ProjectCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  category     Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  features     ProjectFeature[]
+  gallery      ProjectGallery[]
+  technologies ProjectTechnology[]
+
+  @@index([status])
+  @@index([visibility])
+  @@index([categoryId])
+  @@index([publishedAt])
+  @@map("projects")
+}
+
+model ProjectFeature {
+  id            String  @id @default(uuid()) @db.Uuid
+  projectId     String  @db.Uuid
+  titleTh       String
+  titleEn       String
+  descriptionTh String?
+  descriptionEn String?
+  sortOrder     Int     @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_features")
+}
+
+model ProjectGallery {
+  id        String  @id @default(uuid()) @db.Uuid
+  projectId String  @db.Uuid
+  mediaId   String  @db.Uuid
+  captionTh String?
+  captionEn String?
+  sortOrder Int     @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@map("project_gallery")
+}
+
+model ProjectTechnology {
+  projectId    String @db.Uuid
+  technologyId String @db.Uuid
+
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, technologyId])
+  @@map("project_technologies")
+}
+
+model Skill {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String
+  category    String
+  proficiency Int?
+  sortOrder   Int     @default(0)
+
+  @@map("skills")
+}
+
+model Experience {
+  id            String    @id @default(uuid()) @db.Uuid
+  positionTh    String
+  positionEn    String
+  organization  String
+  descriptionTh String?
+  descriptionEn String?
+  startDate     DateTime
+  endDate       DateTime?
+  isCurrent     Boolean   @default(false)
+  sortOrder     Int       @default(0)
+
+  @@map("experiences")
+}
+
+model Education {
+  id            String    @id @default(uuid()) @db.Uuid
+  institution   String
+  degreeTh      String
+  degreeEn      String
+  fieldOfStudy  String
+  startDate     DateTime
+  endDate       DateTime?
+  descriptionTh String?
+  descriptionEn String?
+
+  @@map("education")
+}
+
+model Message {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    MessageStatus @default(UNREAD)
+  ipHash    String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status])
+  @@map("messages")
+}
+
+model Setting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+

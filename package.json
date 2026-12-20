@@ -1,0 +1,23 @@
+{
+  "name": "portfolio-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Developer Portfolio & Project Management CMS",
+  "workspaces": [
+    "backend",
+    "frontend/public-app",
+    "frontend/admin-app"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run start:dev",
+    "dev:public": "npm --workspace=frontend/public-app run dev",
+    "dev:admin": "npm --workspace=frontend/admin-app run dev",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "browserslist": [
+    "defaults"
+  ]
+}
+
