@@ -7,7 +7,7 @@ Full-stack Personal Developer Portfolio & CMS built with **React + TypeScript (F
 - `backend/` — NestJS REST API (`/api/v1`), Prisma ORM, JWT + HttpOnly Refresh Token Auth, RBAC, Media Upload, Swagger (`/api/v1/docs`)
 - `frontend/public-app/` — Public Portfolio (TH/EN `/th`, `/en`, Home, About, Projects, Project Detail, Skills, Experience, Printable Resume, Contact)
 - `frontend/admin-app/` — Admin Dashboard (`/admin/login`, Dashboard, Projects, Categories, Technologies, Media Library, Profile, Skills, Experience, Education, Messages, Settings)
-- `deploy/` — Production scripts (`deploy.sh`, `backup-db.sh`, `git-push.sh`, `ecosystem.config.cjs`, `nginx.conf.example`)
+- `deploy/` — Production scripts (`deploy.sh`, `backup-db.sh`, `git-push.sh`, `ecosystem.config.cjs`, `apache.fiw.conf`)
 
 ## Local Development
 
@@ -39,7 +39,7 @@ npm run build
 ## Production Deployment (Linux / Ubuntu)
 
 1. **Provision Server & PostgreSQL**
-   - Install Node.js 22+, PostgreSQL, Nginx, and PM2 (`npm i -g pm2`).
+   - Install Node.js 22+, PostgreSQL, Apache2, and PM2 (`npm i -g pm2`).
    - Create database `portfolio_db` and configure `backend/.env` with strong `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `CORS_ORIGINS` (exact production origins, no wildcard).
    - Set `VITE_API_URL`, `VITE_ADMIN_URL`, and `VITE_PUBLIC_URL` before building frontends.
 
@@ -49,11 +49,11 @@ npm run build
    pm2 startup
    ```
 
-3. **Configure Nginx & SSL**
-   - Copy `deploy/nginx.conf.example` to `/etc/nginx/sites-available/portfolio` and replace `example.com` with your domain.
-   - Enable the site and obtain SSL certificates:
+3. **Configure Apache2 & SSL**
+   - Enable Apache2 modules: `sudo a2enmod proxy proxy_http rewrite headers`
+   - Copy `deploy/apache.fiw.conf` to `/etc/apache2/sites-available/fiw.kaichon-plus.com.conf`, enable it with `a2ensite`, and obtain SSL certificates:
      ```bash
-     sudo certbot --nginx -d portfolio.example.com -d admin-portfolio.example.com -d api-portfolio.example.com
+     sudo certbot --apache -d fiw.kaichon-plus.com
      ```
 
 4. **Daily Database Backup (Cron)**
