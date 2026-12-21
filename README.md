@@ -36,7 +36,16 @@ npm test
 npm run build
 ```
 
-## Production Deployment (Linux / Ubuntu)
+## Production Deployment (Oracle Cloud Ubuntu 24.04 — `fiw.kaichon-plus.com`)
+
+- **Domain & Server:** `https://fiw.kaichon-plus.com` (`149.118.158.7`)
+- **Server Directory:** `/home/ubuntu/project/fiw-portfolio`
+- **Web Server:** Apache2 (`deploy/apache.fiw.conf` + Certbot SSL)
+  - `/` → `frontend/public-app/dist` (Public Portfolio)
+  - `/admin/` → `frontend/admin-app/dist` (Admin Dashboard)
+  - `/api/` → Reverse Proxy to `http://127.0.0.1:3001/api/` (NestJS API)
+- **Process Manager:** PM2 (`fiw-portfolio-api` via `deploy/ecosystem.config.cjs`)
+- **Database:** PostgreSQL (`portfolio_db`) + Prisma ORM
 
 1. **Provision Server & PostgreSQL**
    - Install Node.js 22+, PostgreSQL, Apache2, and PM2 (`npm i -g pm2`).

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Production deployment script for fiw.kaichon-plus.com (/home/ubuntu/project/fiw-portfolio)
+# Stack: Apache2 (/, /admin/, /api/ -> :3001) + PM2 (fiw-portfolio-api) + PostgreSQL (portfolio_db)
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
