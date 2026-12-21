@@ -64,3 +64,12 @@
 4. **ตั้ง Auto Backup ฐานข้อมูลรายวัน:**
    - ใช้ `pg_dump | gzip` + `cron` รันทุกวัน และลบไฟล์เก่าอัตโนมัติ (เช่น เก็บย้อนหลัง 14 วัน)
 
+---
+
+## บทเรียนและข้อควรระวังสำหรับ AI (Production & Security Guardrails)
+- **Media Streaming & Helmet:** ให้ `ResponseInterceptor` ข้าม `StreamableFile` เสมอ (กันไฟล์ภาพถูกห่อเป็น JSON) และตั้ง `helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })` เพื่อให้ Frontend ดึงรูปจาก API ข้าม Origin ได้
+- **Vite Build & Sub-path:** ใส่ `"browserslist": ["defaults"]` ใน Root `package.json` และหากเสิร์ฟ Admin ใต้ Sub-path (เช่น `/admin/`) ให้ตั้ง `base: '/admin/'` ใน `vite.config.ts`
+- **Auth Token Safety:** เก็บ Access Token ในหน่วยความจำ (In-Memory) ร่วมกับ `HttpOnly` Refresh Cookie แทน `localStorage`
+- **Apache2 Permissions:** ตั้งสิทธิ์ `chmod o+x` บน Path โฟลเดอร์และ `chmod -R o+rX` บน `dist/` ให้ `www-data` อ่านไฟล์ได้ (ป้องกัน `403 Forbidden`)
+- **Git Secret Guard:** ใช้สคริปต์ตรวจเช็กก่อน Commit/Push เพื่อกันไฟล์ `.env` จริงหลุดขึ้น Repository (อนุญาตเฉพาะ `.env.example`)
+
