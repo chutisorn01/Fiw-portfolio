@@ -57,10 +57,10 @@
    - ติดตั้ง PostgreSQL, สร้าง User/DB, รัน `npx prisma migrate deploy` และ `npx prisma db seed`
 2. **รัน Backend ด้วย PM2:**
    - Build แล้วสั่ง `pm2 start dist/src/main.js --name <app-api>` + `pm2 save` + `pm2 startup`
-3. **เสิร์ฟ Frontend & Reverse Proxy (Apache2 / Nginx):**
+3. **เสิร์ฟ Frontend & Reverse Proxy (Apache2):**
    - Build `frontend/dist` (ชี้ `VITE_API_URL` เป็น `https://...`)
-   - ตั้ง VirtualHost เสิร์ฟ Static Files + Fallback `/index.html` + Proxy `/api` และ WebSocket `/socket.io`
-   - ขอ SSL ฟรีด้วย `certbot` (`https://`)
+   - ตั้ง VirtualHost (`apache2`) เสิร์ฟ Static Files + Fallback `/index.html` + Proxy `/api` และ WebSocket `/socket.io`
+   - ขอ SSL ฟรีด้วย `certbot --apache` (`https://`)
 4. **ตั้ง Auto Backup ฐานข้อมูลรายวัน:**
    - ใช้ `pg_dump | gzip` + `cron` รันทุกวัน และลบไฟล์เก่าอัตโนมัติ (เช่น เก็บย้อนหลัง 14 วัน)
 
